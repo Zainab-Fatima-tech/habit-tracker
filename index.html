@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Habit Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 800px; margin: auto; }
+    input, button { padding: 10px; margin: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background: #f2f2f2; }
+   .delete { color: red; cursor: pointer; }
+   .empty { text-align: center; color: gray; padding: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Habit Tracker</h2>
+
+  <input type="text" id="habitInput" placeholder="Enter habit like Exercise">
+  <button onclick="addHabit()">Add Habit</button>
+
+  <div id="tracker"></div>
+
+  <script>
+    let habits = JSON.parse(localStorage.getItem('habits')) || [];
+
+    function save() {
+      localStorage.setItem('habits', JSON.stringify(habits));
+    }
+
+    function addHabit() {
+      const name = document.getElementById('habitInput').value.trim();
+      if (!name) return alert('Enter a habit name');
+      habits.push({ name, days: [false, false, false, false, false, false, false] });
+      document.getElementById('habitInput').value = '';
+      render();
+      save();
+    }
+
+    function toggle(dayIndex, habitIndex) {
+      habits[habitIndex].days[dayIndex] =!habits[habitIndex].days[dayIndex];
+      render();
+      save();
+    }
+
+    function deleteHabit(index) {
+      habits.splice(index, 1);
+      render();
+      save();
+    }
+
+    function render() {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const div = document.getElementById('tracker');
+
+      if (habits.length === 0) {
+        div.innerHTML = '<div class="empty">No habits yet. Add one above!</div>';
+        return;
+      }
+
+      let html = '<table><tr><th>Habit</th>';
+      days.forEach(d => html += `<th>${d}</th>`);
+      html += '<th>Delete</th></tr>';
+
+      habits.forEach((h, i) => {
+        html += `<tr><td>${h.name}</td>`;
+        h.days.forEach((checked, d) => {
+          html += `<td><input type="checkbox" ${checked? 'checked' : ''}
+                   onchange="toggle(${d}, ${i})"></td>`;
+        });
+        html += `<td><span class="delete" onclick="deleteHabit(${i})">X</span></td></tr>`;
+      });
+      html += '</table>';
+      div.innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>
